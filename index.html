@@ -1,0 +1,99 @@
+<html>
+  <head>
+    <style>
+      body {
+        margin: 0;
+        background-color: #e0f7fa;
+      }
+      canvas {
+        display: block;
+        margin: auto;
+        background-color: #260909;
+        border: 10px solid #000;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="gamecanvas" width="1600" height="900"></canvas>
+    <script>
+      async function main() {
+        const canvas = document.getElementById("gamecanvas");
+        const ctx = canvas.getContext("2d");
+        let y = 400;
+        let yvelocity = 0;
+        const yacc = 9.8;
+
+        let towersX = 1600;
+        const TOWER_WIDTH = 80;
+        const TOWER_HEIGHT = 250;
+        const GAP = 300;
+
+        let gameOver = false;
+
+        document.onkeydown = function () {
+          if (!gameOver) yvelocity = -50;
+        };
+
+        function drawPlayer() {
+          ctx.fillStyle = "#ff4081";
+          ctx.fillRect(100, y, 80, 80);
+        }
+
+        function drawTowers() {
+          ctx.fillStyle = "#4caf50";
+          ctx.fillRect(towersX, 0, TOWER_WIDTH, TOWER_HEIGHT);
+          ctx.fillRect(towersX, 900 - TOWER_HEIGHT, TOWER_WIDTH, TOWER_HEIGHT);
+        }
+
+        function checkCollision() {
+          const playerLeft = 100;
+          const playerRight = 180;
+          const playerTop = y;
+          const playerBottom = y + 80;
+
+          const towerLeft = towersX;
+          const towerRight = towersX + TOWER_WIDTH;
+
+          const topTowerBottom = TOWER_HEIGHT;
+          const bottomTowerTop = 900 - TOWER_HEIGHT;
+
+          const inXRange = playerRight > towerLeft && playerLeft < towerRight;
+          const hitTop = playerTop < topTowerBottom;
+          const hitBottom = playerBottom > bottomTowerTop;
+
+          return inXRange && (hitTop || hitBottom);
+        }
+
+        function drawGameOver() {
+          ctx.fillStyle = "rgba(0,0,0,0.7)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#fff";
+          ctx.font = "60px Arial";
+          ctx.fillText("Game Over", canvas.width / 2 - 180, canvas.height / 2);
+        }
+
+        for (let i = 0; i < 100000; i++) {
+          if (gameOver) break;
+
+          yvelocity += 0.33 * yacc;
+          y += yvelocity * 0.33;
+          towersX -= 3;
+
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawPlayer();
+          drawTowers();
+
+          if (checkCollision()) {
+            gameOver = true;
+            drawGameOver();
+            break;
+          }
+
+          await new Promise((r) => setTimeout(r, 33));
+        }
+      }
+
+      main();
+    </script>
+  </body>
+</html>
